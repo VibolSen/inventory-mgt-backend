@@ -20,6 +20,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Optional<Product> findBySku(String sku);
 
+    Optional<Product> findBySkuIgnoreCase(String sku);
+
     Optional<Product> findByBarcode(String barcode);
 
     boolean existsBySkuIgnoreCase(String sku);

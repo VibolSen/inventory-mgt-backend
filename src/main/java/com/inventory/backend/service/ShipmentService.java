@@ -4,12 +4,14 @@ import com.inventory.backend.dto.*;
 import com.inventory.backend.exception.InvalidOperationException;
 import com.inventory.backend.exception.ResourceNotFoundException;
 import com.inventory.backend.model.Product;
+import com.inventory.backend.model.ProductUomConversion;
 import com.inventory.backend.model.Shipment;
 import com.inventory.backend.model.ShipmentItem;
 import com.inventory.backend.model.ShipmentReceipt;
 import com.inventory.backend.model.Supplier;
 import com.inventory.backend.model.enums.ShipmentStatus;
 import com.inventory.backend.repository.ProductRepository;
+import com.inventory.backend.repository.ProductUomConversionRepository;
 import com.inventory.backend.repository.ShipmentReceiptRepository;
 import com.inventory.backend.repository.ShipmentRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +33,8 @@ public class ShipmentService {
     private final ShipmentReceiptRepository shipmentReceiptRepository;
     private final SupplierService supplierService;
     private final ProductRepository productRepository;
+    private final ProductUomConversionRepository uomConversionRepository;
+    private final UomConversionService uomConversionService;
     private final StockService stockService;
 
     public List<ShipmentDTO> searchShipments(ShipmentStatus status, Long supplierId, String query) {
@@ -123,17 +127,33 @@ public class ShipmentService {
                     .findFirst()
                     .orElseThrow(() -> new ResourceNotFoundException("Shipment item not found with ID: " + itemReq.getItemId()));
 
-            int deltaReceived = itemReq.getReceivedQuantity() != null ? itemReq.getReceivedQuantity() : 0;
-            int deltaDamaged = itemReq.getDamagedQuantity() != null ? itemReq.getDamagedQuantity() : 0;
+            int rawReceived = itemReq.getReceivedQuantity() != null ? itemReq.getReceivedQuantity() : 0;
+            int rawDamaged = itemReq.getDamagedQuantity() != null ? itemReq.getDamagedQuantity() : 0;
 
-            if (deltaReceived < 0 || deltaDamaged < 0) {
+            if (rawReceived < 0 || rawDamaged < 0) {
                 throw new InvalidOperationException("Quantities cannot be negative.");
             }
+
+            Product product = item.getProduct();
+
+            // Automatic UOM conversion (e.g. CASE / PALLET -> base selling units)
+            int factor = uomConversionService.resolveConversionFactor(product, itemReq.getReceivedUom());
+            int deltaReceived = rawReceived * factor;
+            int deltaDamaged = rawDamaged * factor;
 
             int existingReceived = item.getReceivedQuantity() != null ? item.getReceivedQuantity() : 0;
             int existingDamaged = item.getDamagedQuantity() != null ? item.getDamagedQuantity() : 0;
             int newTotalReceived = existingReceived + deltaReceived;
             int newTotalDamaged = existingDamaged + deltaDamaged;
+
+            // Over-receipt flagging before stock is committed
+            if (newTotalReceived > item.getOrderedQuantity() && !Boolean.TRUE.equals(itemReq.getAllowOverReceipt())) {
+                int overQty = newTotalReceived - item.getOrderedQuantity();
+                throw new InvalidOperationException(
+                        "Over-receipt flagged for '" + product.getName() + "' (SKU: " + product.getSku() +
+                        "): ordered " + item.getOrderedQuantity() + ", attempting total received " + newTotalReceived +
+                        " (+" + overQty + " excess). Set allowOverReceipt=true to override.");
+            }
 
             item.setReceivedQuantity(newTotalReceived);
             item.setDamagedQuantity(newTotalDamaged);
@@ -142,8 +162,6 @@ public class ShipmentService {
                         ? (item.getNotes() + " | " + itemReq.getNotes().trim())
                         : itemReq.getNotes().trim());
             }
-
-            Product product = item.getProduct();
 
             // Update cost price if new unit cost is provided
             if (itemReq.getUnitCost() != null && itemReq.getUnitCost().compareTo(BigDecimal.ZERO) > 0) {
@@ -236,6 +254,104 @@ public class ShipmentService {
         shipment.setReceivedDate(LocalDateTime.now());
         Shipment updated = shipmentRepository.save(shipment);
         return toDTO(updated);
+    }
+
+    /**
+     * PO Barcode Scan Matching:
+     * Matches a scanned product barcode or carton/pallet UOM barcode against a shipment's PO lines,
+     * calculates converted base units, and flags over-receipts before stock is committed.
+     */
+    public PoScanMatchResponse matchScannedBarcode(Long shipmentId, PoScanMatchRequest request) {
+        if (request == null || request.getBarcode() == null || request.getBarcode().trim().isEmpty()) {
+            throw new InvalidOperationException("Scanned barcode is required.");
+        }
+        String barcode = request.getBarcode().trim();
+        int scanQty = (request.getQuantity() != null && request.getQuantity() > 0) ? request.getQuantity() : 1;
+
+        Shipment shipment = shipmentRepository.findById(shipmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Shipment not found with ID: " + shipmentId));
+
+        Product matchedProduct = null;
+        String scannedUom = null;
+        int factor = 1;
+
+        // 1. Check carton/pallet UOM barcodes first
+        ProductUomConversion uomConv = uomConversionRepository.findByBarcodeIgnoreCase(barcode)
+                .filter(ProductUomConversion::getActive)
+                .orElse(null);
+        if (uomConv != null) {
+            matchedProduct = uomConv.getProduct();
+            scannedUom = uomConv.getUomName();
+            factor = uomConv.getConversionFactor();
+        } else {
+            // 2. Fallback to base product barcode or SKU
+            matchedProduct = productRepository.findByBarcode(barcode)
+                    .or(() -> productRepository.findBySkuIgnoreCase(barcode))
+                    .orElse(null);
+            if (matchedProduct != null) {
+                scannedUom = matchedProduct.getUnitOfMeasure();
+                factor = 1;
+            }
+        }
+
+        if (matchedProduct == null) {
+            return PoScanMatchResponse.builder()
+                    .matched(false)
+                    .scannedQuantity(scanQty)
+                    .message("Barcode '" + barcode + "' does not match any product or carton UOM in catalog.")
+                    .build();
+        }
+
+        final Long targetProductId = matchedProduct.getId();
+        ShipmentItem poLine = shipment.getItems().stream()
+                .filter(i -> i.getProduct().getId().equals(targetProductId))
+                .findFirst()
+                .orElse(null);
+
+        if (poLine == null) {
+            return PoScanMatchResponse.builder()
+                    .matched(false)
+                    .productId(matchedProduct.getId())
+                    .productSku(matchedProduct.getSku())
+                    .productName(matchedProduct.getName())
+                    .scannedUom(scannedUom)
+                    .conversionFactor(factor)
+                    .scannedQuantity(scanQty)
+                    .convertedBaseQuantity(scanQty * factor)
+                    .message("Product '" + matchedProduct.getName() + "' is NOT on shipment " + shipment.getShipmentNumber() + ".")
+                    .build();
+        }
+
+        int convertedBase = scanQty * factor;
+        int alreadyReceived = poLine.getReceivedQuantity() != null ? poLine.getReceivedQuantity() : 0;
+        int alreadyDamaged = poLine.getDamagedQuantity() != null ? poLine.getDamagedQuantity() : 0;
+        int remaining = Math.max(0, poLine.getOrderedQuantity() - alreadyReceived - alreadyDamaged);
+        int projectedTotal = alreadyReceived + convertedBase;
+        boolean overReceipt = projectedTotal > poLine.getOrderedQuantity();
+        int overQty = overReceipt ? (projectedTotal - poLine.getOrderedQuantity()) : 0;
+
+        String msg = overReceipt
+                ? "OVER-RECEIPT WARNING: Scanning " + scanQty + " " + scannedUom + " (" + convertedBase + " " + matchedProduct.getUnitOfMeasure() + ") exceeds ordered qty by " + overQty + "."
+                : "Matched PO line: " + scanQty + " " + scannedUom + " = " + convertedBase + " " + matchedProduct.getUnitOfMeasure() + ".";
+
+        return PoScanMatchResponse.builder()
+                .matched(true)
+                .shipmentItemId(poLine.getId())
+                .productId(matchedProduct.getId())
+                .productSku(matchedProduct.getSku())
+                .productName(matchedProduct.getName())
+                .baseUom(matchedProduct.getUnitOfMeasure())
+                .scannedUom(scannedUom)
+                .conversionFactor(factor)
+                .scannedQuantity(scanQty)
+                .convertedBaseQuantity(convertedBase)
+                .orderedQuantity(poLine.getOrderedQuantity())
+                .alreadyReceivedQuantity(alreadyReceived)
+                .remainingQuantity(remaining)
+                .overReceiptWarning(overReceipt)
+                .overReceiptQuantity(overQty)
+                .message(msg)
+                .build();
     }
 
     public ShipmentDTO toDTO(Shipment s) {

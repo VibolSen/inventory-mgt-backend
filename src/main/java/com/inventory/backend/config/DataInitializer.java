@@ -27,6 +27,7 @@ public class DataInitializer implements CommandLineRunner {
     private final WarehouseRepository warehouseRepository;
     private final StorageLocationRepository storageLocationRepository;
     private final InventoryBalanceRepository inventoryBalanceRepository;
+    private final ProductUomConversionRepository uomConversionRepository;
 
     @Override
     public void run(String... args) {
@@ -219,6 +220,14 @@ public class DataInitializer implements CommandLineRunner {
                 .product(p1).location(retailFloor).onHandQty(15).reservedQty(0).inTransitQty(0).build());
         inventoryBalanceRepository.save(InventoryBalance.builder()
                 .product(p6).location(binB1).onHandQty(60).reservedQty(5).inTransitQty(0).build());
+
+        // 6. Seed Sample Carton & Pallet UOM Conversions
+        uomConversionRepository.save(ProductUomConversion.builder()
+                .product(p1).uomName("CASE").barcode("CTN-BEV-001").conversionFactor(12).active(true).build());
+        uomConversionRepository.save(ProductUomConversion.builder()
+                .product(p1).uomName("PALLET").barcode("PLT-BEV-001").conversionFactor(120).active(true).build());
+        uomConversionRepository.save(ProductUomConversion.builder()
+                .product(p4).uomName("CASE").barcode("CTN-GRO-001").conversionFactor(24).active(true).build());
 
         log.info("Sample inventory data seeding completed successfully!");
     }

@@ -15,6 +15,8 @@ public class ShipmentCheckInItemRequest {
     private Long itemId;
     private Integer receivedQuantity;
     private Integer damagedQuantity;
+    private String receivedUom;
+    private Boolean allowOverReceipt;
     private BigDecimal unitCost;
     private String notes;
 }

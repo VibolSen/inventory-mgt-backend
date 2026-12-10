@@ -50,4 +50,13 @@ public class ShipmentController {
         ShipmentDTO updated = shipmentService.checkInDelivery(id, request);
         return ResponseEntity.ok(ApiResponse.ok("Shipment delivery checked in and stock updated successfully", updated));
     }
+
+    @PostMapping("/{id}/scan-match")
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_STAFF')")
+    public ResponseEntity<ApiResponse<PoScanMatchResponse>> scanMatchBarcode(
+            @PathVariable Long id,
+            @RequestBody PoScanMatchRequest request) {
+        PoScanMatchResponse result = shipmentService.matchScannedBarcode(id, request);
+        return ResponseEntity.ok(ApiResponse.ok(result.getMessage(), result));
+    }
 }
