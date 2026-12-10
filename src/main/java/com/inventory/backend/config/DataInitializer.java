@@ -28,6 +28,8 @@ public class DataInitializer implements CommandLineRunner {
     private final StorageLocationRepository storageLocationRepository;
     private final InventoryBalanceRepository inventoryBalanceRepository;
     private final ProductUomConversionRepository uomConversionRepository;
+    private final InventoryLotRepository inventoryLotRepository;
+    private final SerialAssetRepository serialAssetRepository;
 
     @Override
     public void run(String... args) {
@@ -228,6 +230,43 @@ public class DataInitializer implements CommandLineRunner {
                 .product(p1).uomName("PALLET").barcode("PLT-BEV-001").conversionFactor(120).active(true).build());
         uomConversionRepository.save(ProductUomConversion.builder()
                 .product(p4).uomName("CASE").barcode("CTN-GRO-001").conversionFactor(24).active(true).build());
+
+        // 7. Seed Sample Lots (FEFO / Expiry) & Serial Assets
+        inventoryLotRepository.save(InventoryLot.builder()
+                .lotNumber("LOT-BEV-2026-A")
+                .batchCode("BCH-1001")
+                .product(p1)
+                .location(binA1)
+                .quantity(30)
+                .manufacturedDate(LocalDate.now().minusMonths(2))
+                .expiryDate(LocalDate.now().plusMonths(6))
+                .status(LotStatus.ACTIVE)
+                .notes("Dark roast seasonal harvest")
+                .build());
+
+        inventoryLotRepository.save(InventoryLot.builder()
+                .lotNumber("LOT-MTC-2026-EXP")
+                .batchCode("BCH-1002")
+                .product(p2)
+                .location(binA1)
+                .quantity(8)
+                .manufacturedDate(LocalDate.now().minusMonths(11))
+                .expiryDate(LocalDate.now().plusDays(12))
+                .status(LotStatus.EXPIRING_SOON)
+                .notes("Prioritize FEFO dispatch")
+                .build());
+
+        serialAssetRepository.save(SerialAsset.builder()
+                .serialNumber("SN-ANC-2026-0001")
+                .product(p6)
+                .location(binB1)
+                .status(SerialStatus.IN_STOCK)
+                .warrantyStartDate(LocalDate.now().minusDays(15))
+                .warrantyExpiryDate(LocalDate.now().plusYears(1))
+                .lastInspectionDate(LocalDate.now().minusDays(15))
+                .serviceHistory("[" + LocalDate.now().minusDays(15) + "] Dock QA passed")
+                .notes("High-value serialized unit")
+                .build());
 
         log.info("Sample inventory data seeding completed successfully!");
     }

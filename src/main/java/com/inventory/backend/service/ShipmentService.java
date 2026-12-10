@@ -36,6 +36,7 @@ public class ShipmentService {
     private final ProductUomConversionRepository uomConversionRepository;
     private final UomConversionService uomConversionService;
     private final StockService stockService;
+    private final RtvService rtvService;
 
     public List<ShipmentDTO> searchShipments(ShipmentStatus status, Long supplierId, String query) {
         String cleanQuery = (query != null && !query.trim().isEmpty()) ? query.trim() : null;
@@ -195,7 +196,7 @@ public class ShipmentService {
                 );
             }
 
-            // Audit record for damaged goods in this delivery
+            // Audit record & auto-quarantine RTV for damaged goods in this delivery
             if (deltaDamaged > 0) {
                 stockService.recordDamagedStock(
                         product,
@@ -204,6 +205,7 @@ public class ShipmentService {
                         shipment.getShipmentNumber(),
                         "Damaged during delivery for " + shipment.getShipmentNumber() + " (" + deltaDamaged + " damaged)"
                 );
+                rtvService.quarantineDamagedInbound(shipment, product, deltaDamaged, item.getUnitCost(), itemReq.getNotes());
             }
 
             // Determine cumulative item status
