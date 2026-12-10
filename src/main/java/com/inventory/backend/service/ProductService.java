@@ -1,0 +1,197 @@
+package com.inventory.backend.service;
+
+import com.inventory.backend.dto.ProductDTO;
+import com.inventory.backend.dto.ProductRequest;
+import com.inventory.backend.exception.InvalidOperationException;
+import com.inventory.backend.exception.ResourceNotFoundException;
+import com.inventory.backend.model.Category;
+import com.inventory.backend.model.Product;
+import com.inventory.backend.model.Supplier;
+import com.inventory.backend.model.enums.ProductStatus;
+import com.inventory.backend.model.enums.TransactionType;
+import com.inventory.backend.repository.ProductRepository;
+import com.inventory.backend.repository.StockTransactionRepository;
+import com.inventory.backend.model.StockTransaction;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class ProductService {
+
+    private final ProductRepository productRepository;
+    private final CategoryService categoryService;
+    private final SupplierService supplierService;
+    private final StockTransactionRepository stockTransactionRepository;
+
+    /**
+     * Unified query across categories, status, and search terms
+     */
+    public List<ProductDTO> searchProducts(Long categoryId, ProductStatus status, String query) {
+        String cleanQuery = (query != null && !query.trim().isEmpty()) ? query.trim() : null;
+        return productRepository.searchProducts(categoryId, status, cleanQuery).stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * Efficient single-table querying by category ID
+     */
+    public List<ProductDTO> getProductsByCategoryId(Long categoryId) {
+        return productRepository.findByCategoryId(categoryId).stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    public List<ProductDTO> getProductsBySupplierId(Long supplierId) {
+        return productRepository.findBySupplierId(supplierId).stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    public List<ProductDTO> getLowStockProducts() {
+        return productRepository.findLowStockProducts().stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    public ProductDTO getProductById(Long id) {
+        Product product = findEntityById(id);
+        return toDTO(product);
+    }
+
+    public ProductDTO getProductByBarcode(String barcode) {
+        Product product = productRepository.findByBarcode(barcode)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with barcode: " + barcode));
+        return toDTO(product);
+    }
+
+    public Product findEntityById(Long id) {
+        return productRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + id));
+    }
+
+    @Transactional
+    public ProductDTO createProduct(ProductRequest request) {
+        if (productRepository.existsBySkuIgnoreCase(request.getSku())) {
+            throw new InvalidOperationException("Product with SKU '" + request.getSku() + "' already exists.");
+        }
+        if (request.getBarcode() != null && !request.getBarcode().trim().isEmpty()) {
+            if (productRepository.existsByBarcode(request.getBarcode().trim())) {
+                throw new InvalidOperationException("Product with barcode '" + request.getBarcode() + "' already exists.");
+            }
+        }
+
+        Category category = categoryService.findEntityById(request.getCategoryId());
+        Supplier supplier = null;
+        if (request.getSupplierId() != null) {
+            supplier = supplierService.findEntityById(request.getSupplierId());
+        }
+
+        Product product = Product.builder()
+                .sku(request.getSku().toUpperCase().trim())
+                .name(request.getName().trim())
+                .description(request.getDescription())
+                .barcode(request.getBarcode() != null && !request.getBarcode().trim().isEmpty() ? request.getBarcode().trim() : null)
+                .unitPrice(request.getUnitPrice() != null ? request.getUnitPrice() : BigDecimal.ZERO)
+                .costPrice(request.getCostPrice() != null ? request.getCostPrice() : BigDecimal.ZERO)
+                .stockQuantity(request.getStockQuantity() != null ? request.getStockQuantity() : 0)
+                .minStockLevel(request.getMinStockLevel() != null ? request.getMinStockLevel() : 5)
+                .unitOfMeasure(request.getUnitOfMeasure() != null ? request.getUnitOfMeasure() : "pcs")
+                .category(category)
+                .supplier(supplier)
+                .status(request.getStatus() != null ? request.getStatus() : ProductStatus.ACTIVE)
+                .build();
+
+        Product saved = productRepository.save(product);
+
+        // Record initial stock movement if initial stock > 0
+        if (saved.getStockQuantity() > 0) {
+            StockTransaction initialTx = StockTransaction.builder()
+                    .product(saved)
+                    .type(TransactionType.ADJUSTMENT)
+                    .quantityChanged(saved.getStockQuantity())
+                    .balanceAfter(saved.getStockQuantity())
+                    .referenceType("INITIAL_INVENTORY")
+                    .referenceId("INIT-" + saved.getId())
+                    .notes("Initial stock entered on product creation")
+                    .build();
+            stockTransactionRepository.save(initialTx);
+        }
+
+        return toDTO(saved);
+    }
+
+    @Transactional
+    public ProductDTO updateProduct(Long id, ProductRequest request) {
+        Product product = findEntityById(id);
+
+        if (!product.getSku().equalsIgnoreCase(request.getSku()) && productRepository.existsBySkuIgnoreCase(request.getSku())) {
+            throw new InvalidOperationException("Product with SKU '" + request.getSku() + "' already exists.");
+        }
+
+        if (request.getBarcode() != null && !request.getBarcode().trim().isEmpty()) {
+            if (!request.getBarcode().trim().equalsIgnoreCase(product.getBarcode()) && productRepository.existsByBarcode(request.getBarcode().trim())) {
+                throw new InvalidOperationException("Product with barcode '" + request.getBarcode() + "' already exists.");
+            }
+        }
+
+        Category category = categoryService.findEntityById(request.getCategoryId());
+        Supplier supplier = null;
+        if (request.getSupplierId() != null) {
+            supplier = supplierService.findEntityById(request.getSupplierId());
+        }
+
+        product.setSku(request.getSku().toUpperCase().trim());
+        product.setName(request.getName().trim());
+        product.setDescription(request.getDescription());
+        product.setBarcode(request.getBarcode() != null && !request.getBarcode().trim().isEmpty() ? request.getBarcode().trim() : null);
+        product.setUnitPrice(request.getUnitPrice() != null ? request.getUnitPrice() : product.getUnitPrice());
+        product.setCostPrice(request.getCostPrice() != null ? request.getCostPrice() : product.getCostPrice());
+        product.setMinStockLevel(request.getMinStockLevel() != null ? request.getMinStockLevel() : product.getMinStockLevel());
+        product.setUnitOfMeasure(request.getUnitOfMeasure() != null ? request.getUnitOfMeasure() : product.getUnitOfMeasure());
+        product.setCategory(category);
+        product.setSupplier(supplier);
+        if (request.getStatus() != null) {
+            product.setStatus(request.getStatus());
+        }
+
+        return toDTO(productRepository.save(product));
+    }
+
+    @Transactional
+    public void deleteProduct(Long id) {
+        Product product = findEntityById(id);
+        // Soft delete / discontinue if transaction history exists, or delete
+        product.setStatus(ProductStatus.DISCONTINUED);
+        productRepository.save(product);
+    }
+
+    public ProductDTO toDTO(Product p) {
+        return ProductDTO.builder()
+                .id(p.getId())
+                .sku(p.getSku())
+                .name(p.getName())
+                .description(p.getDescription())
+                .barcode(p.getBarcode())
+                .unitPrice(p.getUnitPrice())
+                .costPrice(p.getCostPrice())
+                .stockQuantity(p.getStockQuantity())
+                .minStockLevel(p.getMinStockLevel())
+                .unitOfMeasure(p.getUnitOfMeasure())
+                .categoryId(p.getCategory() != null ? p.getCategory().getId() : null)
+                .categoryName(p.getCategory() != null ? p.getCategory().getName() : null)
+                .supplierId(p.getSupplier() != null ? p.getSupplier().getId() : null)
+                .supplierName(p.getSupplier() != null ? p.getSupplier().getName() : null)
+                .status(p.getStatus())
+                .lowStock(p.isLowStock())
+                .createdAt(p.getCreatedAt())
+                .updatedAt(p.getUpdatedAt())
+                .build();
+    }
+}

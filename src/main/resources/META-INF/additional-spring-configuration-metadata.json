@@ -1,0 +1,27 @@
+{
+  "properties": [
+    {
+      "name": "jwt.secret",
+      "type": "java.lang.String",
+      "description": "Base64-encoded HMAC secret key used to sign JWT access and refresh tokens."
+    },
+    {
+      "name": "jwt.expiration-ms",
+      "type": "java.lang.Long",
+      "description": "JWT access token validity duration in milliseconds.",
+      "defaultValue": 86400000
+    },
+    {
+      "name": "jwt.refresh-expiration-ms",
+      "type": "java.lang.Long",
+      "description": "JWT refresh token validity duration in milliseconds.",
+      "defaultValue": 604800000
+    },
+    {
+      "name": "inventory.adjustment.approval-threshold",
+      "type": "java.math.BigDecimal",
+      "description": "Financial impact threshold above which manual stock adjustments require secondary supervisor approval.",
+      "defaultValue": 500.00
+    }
+  ]
+}

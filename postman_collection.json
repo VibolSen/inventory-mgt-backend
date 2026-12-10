@@ -1,0 +1,452 @@
+{
+  "info": {
+    "name": "Inventory Management Backend & POS API",
+    "_postman_id": "9b12876a-37e4-4d88-b2fa-inventory-mgt-backend-2026",
+    "description": "Complete REST API Collection for Inventory Management Backend.\nIncludes Customer CRM, Staff/User Management, Persistent Held Carts, Catalog, Inbound Shipments, Multi-Payment POS Checkout, and Audit Ledger.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Customer CRM",
+      "item": [
+        {
+          "name": "Get All Customers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers"]
+            }
+          }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sarah Connor\",\n  \"phone\": \"+855 12 333 444\",\n  \"email\": \"sarah.connor@example.com\",\n  \"address\": \"St 51, BKK1, Phnom Penh\",\n  \"notes\": \"VIP client - prefers dark roast\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/customers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers"]
+            }
+          }
+        },
+        {
+          "name": "Get Customer By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Customer Sales History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/customers/1/sales",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "customers", "1", "sales"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Staff & Users",
+      "item": [
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"]
+            }
+          }
+        },
+        {
+          "name": "Create Staff User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"cashier_john\",\n  \"password\": \"password123\",\n  \"fullName\": \"John Doe (Cashier)\",\n  \"email\": \"john.cashier@inventory-mgt-backend.com\",\n  \"phone\": \"+855 12 999 888\",\n  \"role\": \"CASHIER\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users"]
+            }
+          }
+        },
+        {
+          "name": "Get User By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Persistent Shopping Carts",
+      "item": [
+        {
+          "name": "Save / Hold Cart",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"userId\": 2,\n  \"status\": \"HELD\",\n  \"notes\": \"Customer stepped out for ATM cash\",\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 2,\n      \"unitPrice\": 12.50,\n      \"discountAmount\": 0.00,\n      \"notes\": \"Arabica Beans\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/carts",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carts"]
+            }
+          }
+        },
+        {
+          "name": "Get Held Carts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carts/held",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carts", "held"]
+            }
+          }
+        },
+        {
+          "name": "Recall Held Cart",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/carts/1/recall",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "carts", "1", "recall"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Product Catalog",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"]
+            }
+          }
+        },
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"SKU-BEV-501\",\n  \"barcode\": \"8859900101\",\n  \"name\": \"Cold Brew Espresso 250ml\",\n  \"description\": \"Single-origin Arabica cold brew can\",\n  \"categoryId\": 1,\n  \"supplierId\": 1,\n  \"unitPrice\": 3.50,\n  \"costPrice\": 1.75,\n  \"stockQuantity\": 50,\n  \"minStockLevel\": 10,\n  \"unitOfMeasure\": \"can\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products"]
+            }
+          }
+        },
+        {
+          "name": "Get Low Stock Alerts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/low-stock",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "products", "low-stock"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Categories & Suppliers",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories"]
+            }
+          }
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Specialty Beverages\",\n  \"description\": \"Cold brews, teas, and sparkling waters\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "categories"]
+            }
+          }
+        },
+        {
+          "name": "Get All Suppliers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/suppliers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "suppliers"]
+            }
+          }
+        },
+        {
+          "name": "Create Supplier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Global Foods & Beverage Dist\",\n  \"contactPerson\": \"Michael Chang\",\n  \"email\": \"orders@globalfoods.com\",\n  \"phone\": \"+855 12 345 678\",\n  \"address\": \"Russian Blvd, Phnom Penh\",\n  \"paymentTerms\": \"Net 30\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/suppliers",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "suppliers"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. POS Checkout & Sales",
+      "item": [
+        {
+          "name": "Process Multi-Payment Checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"userId\": 2,\n  \"cartId\": null,\n  \"discountType\": \"PERCENTAGE\",\n  \"discountValue\": 5,\n  \"taxRate\": 0.10,\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 2\n    }\n  ],\n  \"payments\": [\n    {\n      \"paymentMethod\": \"CASH\",\n      \"amount\": 20.00,\n      \"notes\": \"Cash tendered\"\n    },\n    {\n      \"paymentMethod\": \"CARD\",\n      \"amount\": 6.13,\n      \"referenceNumber\": \"AUTH-VISA-9821\",\n      \"notes\": \"Visa Card\"\n    }\n  ],\n  \"notes\": \"POS Sale with split payment\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/sales/checkout",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sales", "checkout"]
+            }
+          }
+        },
+        {
+          "name": "Get All Sales History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sales",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sales"]
+            }
+          }
+        },
+        {
+          "name": "Get Sale Receipt By Number",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/sales/receipt/INV-20260829-0001",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "sales", "receipt", "INV-20260829-0001"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Receiving Deliveries Workflow",
+      "item": [
+        {
+          "name": "Create Inbound PO Shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierId\": 1,\n  \"trackingNumber\": \"TRK-GLB-998822\",\n  \"expectedDate\": \"2026-09-02\",\n  \"notes\": \"Inbound stock replenishment\",\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"orderedQuantity\": 30,\n      \"unitCost\": 7.20\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments"]
+            }
+          }
+        },
+        {
+          "name": "Check-In Delivery (Inspect & Update Stock)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Dock #2 inspection complete\",\n  \"items\": [\n    {\n      \"itemId\": 1,\n      \"receivedQuantity\": 28,\n      \"damagedQuantity\": 2,\n      \"unitCost\": 7.20,\n      \"notes\": \"2 units damaged in transit\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/shipments/1/check-in",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "shipments", "1", "check-in"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Stock Audit & Movements",
+      "item": [
+        {
+          "name": "Get Stock Movement Transactions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/stock/transactions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "stock", "transactions"]
+            }
+          }
+        },
+        {
+          "name": "Manual Stock Adjustment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"newQuantity\": 100,\n  \"type\": \"ADJUSTMENT\",\n  \"notes\": \"Physical count audit adjustment\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/stock/adjust",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "stock", "adjust"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Dashboard Analytics",
+      "item": [
+        {
+          "name": "Get Dashboard KPI Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dashboard", "stats"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
