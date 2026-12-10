@@ -45,4 +45,6 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @Query("SELECT COUNT(p) FROM Product p WHERE p.stockQuantity <= p.minStockLevel AND p.status = 'ACTIVE'")
     long countLowStockProducts();
+
+    List<Product> findByBundleTrueOrderByNameAsc();
 }

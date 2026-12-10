@@ -25,4 +25,5 @@ public class ProductRequest {
     private Long categoryId;
     private Long supplierId;
     private ProductStatus status;
+    private Boolean bundle;
 }

@@ -70,6 +70,10 @@ public class Product {
     @Builder.Default
     private ProductStatus status = ProductStatus.ACTIVE;
 
+    @Column(name = "is_bundle", nullable = false)
+    @Builder.Default
+    private Boolean bundle = false;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

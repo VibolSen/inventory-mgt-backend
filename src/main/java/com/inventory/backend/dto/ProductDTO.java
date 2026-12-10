@@ -29,6 +29,7 @@ public class ProductDTO {
     private Long supplierId;
     private String supplierName;
     private ProductStatus status;
+    private boolean bundle;
     private boolean lowStock;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

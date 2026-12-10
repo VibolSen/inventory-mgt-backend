@@ -220,6 +220,32 @@ public class WarehouseService {
         return toBalanceDTO(saved);
     }
 
+    @Transactional
+    public void adjustBalance(Long productId, Long locationId, int delta) {
+        if (delta == 0) return;
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found with ID: " + productId));
+        StorageLocation location = locationRepository.findById(locationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Storage location not found with ID: " + locationId));
+
+        InventoryBalance balance = balanceRepository.findByProductIdAndLocationId(productId, locationId)
+                .orElseGet(() -> InventoryBalance.builder()
+                        .product(product)
+                        .location(location)
+                        .onHandQty(0)
+                        .reservedQty(0)
+                        .inTransitQty(0)
+                        .build());
+
+        int updated = (balance.getOnHandQty() != null ? balance.getOnHandQty() : 0) + delta;
+        if (updated < 0) {
+            throw new InvalidOperationException(
+                    "Insufficient bin stock at " + location.getCode() + " for SKU " + product.getSku());
+        }
+        balance.setOnHandQty(updated);
+        balanceRepository.save(balance);
+    }
+
     /**
      * Synchronizes Product.stockQuantity as the aggregate on-hand total across all non-quarantine locations.
      */

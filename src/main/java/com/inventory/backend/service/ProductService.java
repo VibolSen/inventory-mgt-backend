@@ -106,6 +106,7 @@ public class ProductService {
                 .category(category)
                 .supplier(supplier)
                 .status(request.getStatus() != null ? request.getStatus() : ProductStatus.ACTIVE)
+                .bundle(Boolean.TRUE.equals(request.getBundle()))
                 .build();
 
         Product saved = productRepository.save(product);
@@ -160,6 +161,9 @@ public class ProductService {
         if (request.getStatus() != null) {
             product.setStatus(request.getStatus());
         }
+        if (request.getBundle() != null) {
+            product.setBundle(request.getBundle());
+        }
 
         return toDTO(productRepository.save(product));
     }
@@ -189,6 +193,7 @@ public class ProductService {
                 .supplierId(p.getSupplier() != null ? p.getSupplier().getId() : null)
                 .supplierName(p.getSupplier() != null ? p.getSupplier().getName() : null)
                 .status(p.getStatus())
+                .bundle(Boolean.TRUE.equals(p.getBundle()))
                 .lowStock(p.isLowStock())
                 .createdAt(p.getCreatedAt())
                 .updatedAt(p.getUpdatedAt())
