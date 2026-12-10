@@ -54,6 +54,26 @@ public class Shipment {
     @Builder.Default
     private BigDecimal totalCost = BigDecimal.ZERO;
 
+    @Column(length = 10)
+    @Builder.Default
+    private String currency = "USD";
+
+    @Column(name = "exchange_rate", precision = 12, scale = 4)
+    @Builder.Default
+    private BigDecimal exchangeRate = BigDecimal.ONE;
+
+    @Column(name = "freight_cost", precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal freightCost = BigDecimal.ZERO;
+
+    @Column(name = "customs_duty", precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal customsDuty = BigDecimal.ZERO;
+
+    @Column(name = "insurance_cost", precision = 12, scale = 2)
+    @Builder.Default
+    private BigDecimal insuranceCost = BigDecimal.ZERO;
+
     @Column(name = "expected_date")
     private LocalDate expectedDate;
 
