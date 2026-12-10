@@ -23,6 +23,9 @@ public class ProductDTO {
     private BigDecimal costPrice;
     private Integer stockQuantity;
     private Integer minStockLevel;
+    private Integer reorderPoint;
+    private Integer maxStockLevel;
+    private Integer leadTimeDays;
     private String unitOfMeasure;
     private Long categoryId;
     private String categoryName;

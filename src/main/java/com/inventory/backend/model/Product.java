@@ -53,6 +53,16 @@ public class Product {
     @Builder.Default
     private Integer minStockLevel = 5;
 
+    @Column(name = "reorder_point")
+    private Integer reorderPoint;
+
+    @Column(name = "max_stock_level")
+    private Integer maxStockLevel;
+
+    @Column(name = "lead_time_days")
+    @Builder.Default
+    private Integer leadTimeDays = 7;
+
     @Column(name = "unit_of_measure", length = 30)
     @Builder.Default
     private String unitOfMeasure = "pcs";

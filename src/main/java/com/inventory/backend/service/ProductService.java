@@ -102,6 +102,9 @@ public class ProductService {
                 .costPrice(request.getCostPrice() != null ? request.getCostPrice() : BigDecimal.ZERO)
                 .stockQuantity(request.getStockQuantity() != null ? request.getStockQuantity() : 0)
                 .minStockLevel(request.getMinStockLevel() != null ? request.getMinStockLevel() : 5)
+                .reorderPoint(request.getReorderPoint())
+                .maxStockLevel(request.getMaxStockLevel())
+                .leadTimeDays(request.getLeadTimeDays() != null ? request.getLeadTimeDays() : 7)
                 .unitOfMeasure(request.getUnitOfMeasure() != null ? request.getUnitOfMeasure() : "pcs")
                 .category(category)
                 .supplier(supplier)
@@ -155,6 +158,15 @@ public class ProductService {
         product.setUnitPrice(request.getUnitPrice() != null ? request.getUnitPrice() : product.getUnitPrice());
         product.setCostPrice(request.getCostPrice() != null ? request.getCostPrice() : product.getCostPrice());
         product.setMinStockLevel(request.getMinStockLevel() != null ? request.getMinStockLevel() : product.getMinStockLevel());
+        if (request.getReorderPoint() != null) {
+            product.setReorderPoint(request.getReorderPoint());
+        }
+        if (request.getMaxStockLevel() != null) {
+            product.setMaxStockLevel(request.getMaxStockLevel());
+        }
+        if (request.getLeadTimeDays() != null) {
+            product.setLeadTimeDays(request.getLeadTimeDays());
+        }
         product.setUnitOfMeasure(request.getUnitOfMeasure() != null ? request.getUnitOfMeasure() : product.getUnitOfMeasure());
         product.setCategory(category);
         product.setSupplier(supplier);
@@ -187,6 +199,9 @@ public class ProductService {
                 .costPrice(p.getCostPrice())
                 .stockQuantity(p.getStockQuantity())
                 .minStockLevel(p.getMinStockLevel())
+                .reorderPoint(p.getReorderPoint())
+                .maxStockLevel(p.getMaxStockLevel())
+                .leadTimeDays(p.getLeadTimeDays())
                 .unitOfMeasure(p.getUnitOfMeasure())
                 .categoryId(p.getCategory() != null ? p.getCategory().getId() : null)
                 .categoryName(p.getCategory() != null ? p.getCategory().getName() : null)
