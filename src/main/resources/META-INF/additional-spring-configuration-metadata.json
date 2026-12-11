@@ -22,6 +22,30 @@
       "type": "java.math.BigDecimal",
       "description": "Financial impact threshold above which manual stock adjustments require secondary supervisor approval.",
       "defaultValue": 500.00
+    },
+    {
+      "name": "inventory.alerts.scheduled-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables or disables the scheduled proactive alert scanner.",
+      "defaultValue": true
+    },
+    {
+      "name": "inventory.alerts.scan-interval-ms",
+      "type": "java.lang.Long",
+      "description": "Interval in milliseconds between scheduled proactive alert scans.",
+      "defaultValue": 3600000
+    },
+    {
+      "name": "inventory.alerts.initial-delay-ms",
+      "type": "java.lang.Long",
+      "description": "Initial delay in milliseconds before the first scheduled proactive alert scan.",
+      "defaultValue": 60000
+    },
+    {
+      "name": "app.cors.allowed-origins",
+      "type": "java.util.List<java.lang.String>",
+      "description": "Comma-separated list of allowed CORS origins for the API.",
+      "defaultValue": ["http://localhost:3000", "http://127.0.0.1:3000"]
     }
   ]
 }
