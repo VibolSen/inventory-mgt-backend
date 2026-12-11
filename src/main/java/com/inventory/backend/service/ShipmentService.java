@@ -279,7 +279,7 @@ public class ShipmentService {
 
         // 1. Check carton/pallet UOM barcodes first
         ProductUomConversion uomConv = uomConversionRepository.findByBarcodeIgnoreCase(barcode)
-                .filter(ProductUomConversion::getActive)
+                .filter(c -> Boolean.TRUE.equals(c.getActive()))
                 .orElse(null);
         if (uomConv != null) {
             matchedProduct = uomConv.getProduct();

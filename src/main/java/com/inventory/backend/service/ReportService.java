@@ -36,7 +36,7 @@ public class ReportService {
                 .sorted(Map.Entry.<Product, BigDecimal>comparingByValue().reversed())
                 .collect(Collectors.toList());
 
-        BigDecimal totalVal = valued.stream().map(Map.Entry::getValue).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalVal = valued.stream().map(e -> e.getValue()).reduce(BigDecimal.ZERO, (a, b) -> a.add(b));
 
         BigDecimal cumulative = BigDecimal.ZERO;
         List<Map<String, Object>> result = new ArrayList<>();
@@ -105,8 +105,8 @@ public class ReportService {
                         ? tx.getProduct().getCostPrice().multiply(BigDecimal.valueOf(absQty))
                         : BigDecimal.ZERO);
 
-            unitsByReason.merge(reason, absQty, Integer::sum);
-            costByReason.merge(reason, impact, BigDecimal::add);
+            unitsByReason.merge(reason, absQty, (a, b) -> a + b);
+            costByReason.merge(reason, impact, (a, b) -> a.add(b));
         }
 
         List<Map<String, Object>> out = new ArrayList<>();

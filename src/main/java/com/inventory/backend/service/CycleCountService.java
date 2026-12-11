@@ -68,7 +68,7 @@ public class CycleCountService {
             targetProducts = productRepository.findAllById(request.getProductIds());
         } else if (location != null) {
             List<InventoryBalance> balances = balanceRepository.findByLocationId(location.getId());
-            targetProducts = balances.stream().map(InventoryBalance::getProduct).collect(Collectors.toList());
+            targetProducts = balances.stream().map(b -> b.getProduct()).collect(Collectors.toList());
             if (targetProducts.isEmpty()) {
                 targetProducts = productRepository.findAll().stream()
                         .filter(p -> p.getStatus() == ProductStatus.ACTIVE)
@@ -144,7 +144,7 @@ public class CycleCountService {
         }
 
         Map<Long, CycleCountItem> itemMap = session.getItems().stream()
-                .collect(Collectors.toMap(CycleCountItem::getId, i -> i));
+                .collect(Collectors.toMap(i -> i.getId(), i -> i));
 
         boolean isRecountPass = session.getStatus() == CycleCountStatus.RECOUNT_REQUIRED;
 

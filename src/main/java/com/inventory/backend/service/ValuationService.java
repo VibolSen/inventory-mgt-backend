@@ -50,7 +50,7 @@ public class ValuationService {
             List<ShipmentReceipt> layers = new ArrayList<>(receiptsByProduct.getOrDefault(p.getId(), List.of()));
             // Sort newest first for FIFO remaining stock valuation (oldest units were consumed first)
             layers.sort(Comparator.comparing(
-                    ShipmentReceipt::getReceivedAt,
+                    r -> r.getReceivedAt(),
                     Comparator.nullsLast(Comparator.reverseOrder())));
 
             // Weighted Average Cost (WAC)
@@ -103,7 +103,7 @@ public class ValuationService {
                     .build());
         }
 
-        skuRows.sort(Comparator.comparing(ValuationSummaryDTO.SkuValuationDTO::getFifoTotalValue).reversed());
+        skuRows.sort(Comparator.comparing((ValuationSummaryDTO.SkuValuationDTO row) -> row.getFifoTotalValue()).reversed());
 
         return ValuationSummaryDTO.builder()
                 .totalFifoValue(totalFifo)

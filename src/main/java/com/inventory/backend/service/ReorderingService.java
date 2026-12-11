@@ -28,7 +28,7 @@ public class ReorderingService {
                 .filter(p -> p.getStatus() == ProductStatus.ACTIVE)
                 .filter(this::isBelowReorderPoint)
                 .map(this::toSuggestionDTO)
-                .sorted(Comparator.comparing(ReorderSuggestionDTO::getCurrentStock))
+                .sorted(Comparator.comparing(s -> s.getCurrentStock()))
                 .collect(Collectors.toList());
     }
 
@@ -80,7 +80,7 @@ public class ReorderingService {
         }
 
         Map<Long, List<ReorderSuggestionDTO>> bySupplier = eligible.stream()
-                .collect(Collectors.groupingBy(ReorderSuggestionDTO::getSupplierId, LinkedHashMap::new, Collectors.toList()));
+                .collect(Collectors.groupingBy(s -> s.getSupplierId(), LinkedHashMap::new, Collectors.toList()));
 
         String notePrefix = (request != null && request.getNotes() != null && !request.getNotes().isBlank())
                 ? request.getNotes().trim() + " | "

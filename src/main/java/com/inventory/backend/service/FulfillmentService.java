@@ -78,8 +78,8 @@ public class FulfillmentService {
             if (selectedLocation == null) {
                 selectedLocation = balanceRepository.findByProductId(product.getId()).stream()
                         .filter(b -> b.getLocation().getType() != LocationType.QUARANTINE && b.getOnHandQty() > 0)
-                        .max(Comparator.comparingInt(InventoryBalance::getOnHandQty))
-                        .map(InventoryBalance::getLocation)
+                        .max(Comparator.comparingInt(b -> b.getOnHandQty()))
+                        .map(b -> b.getLocation())
                         .orElse(null);
             }
 
@@ -116,7 +116,7 @@ public class FulfillmentService {
         }
 
         Map<Long, PickListItem> itemMap = pickList.getItems().stream()
-                .collect(Collectors.toMap(PickListItem::getId, i -> i));
+                .collect(Collectors.toMap(i -> i.getId(), i -> i));
 
         for (PickConfirmRequest.PickedItemEntry entry : request.getItems()) {
             PickListItem item = itemMap.get(entry.getItemId());
@@ -276,7 +276,7 @@ public class FulfillmentService {
         // FEFO: earliest expiry date first (nulls last)
         return activeLots.stream()
                 .min(Comparator.comparing(
-                        InventoryLot::getExpiryDate,
+                        lot -> lot.getExpiryDate(),
                         Comparator.nullsLast(Comparator.naturalOrder())))
                 .orElse(activeLots.get(0));
     }

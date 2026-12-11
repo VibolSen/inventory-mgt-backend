@@ -93,8 +93,8 @@ public class UomConversionService {
             return 1;
         }
         return conversionRepository.findByProductIdAndUomNameIgnoreCase(product.getId(), clean)
-                .filter(ProductUomConversion::getActive)
-                .map(ProductUomConversion::getConversionFactor)
+                .filter(c -> Boolean.TRUE.equals(c.getActive()))
+                .map(c -> c.getConversionFactor())
                 .orElseThrow(() -> new InvalidOperationException(
                         "No active UOM conversion '" + clean + "' configured for product " + product.getSku()));
     }

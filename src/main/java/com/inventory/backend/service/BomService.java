@@ -281,7 +281,7 @@ public class BomService {
 
         int buildable = componentDTOs.isEmpty()
                 ? 0
-                : componentDTOs.stream().mapToInt(BomItemDTO::getMaxKitsFromComponent).min().orElse(0);
+                : componentDTOs.stream().mapToInt(c -> c.getMaxKitsFromComponent()).min().orElse(0);
 
         return BundleSummaryDTO.builder()
                 .parentProductId(parent.getId())

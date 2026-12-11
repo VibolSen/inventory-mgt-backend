@@ -46,6 +46,24 @@
       "type": "java.util.List<java.lang.String>",
       "description": "Comma-separated list of allowed CORS origins for the API.",
       "defaultValue": ["http://localhost:3000", "http://127.0.0.1:3000"]
+    },
+    {
+      "name": "spring.flyway.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether to enable Flyway database migrations.",
+      "defaultValue": true
+    },
+    {
+      "name": "spring.flyway.baseline-on-migrate",
+      "type": "java.lang.Boolean",
+      "description": "Whether to automatically baseline a non-empty schema on migrate.",
+      "defaultValue": true
+    },
+    {
+      "name": "spring.flyway.baseline-version",
+      "type": "java.lang.String",
+      "description": "Baseline version to tag an existing schema with.",
+      "defaultValue": "1"
     }
   ]
 }

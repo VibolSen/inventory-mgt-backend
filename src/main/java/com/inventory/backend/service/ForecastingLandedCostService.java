@@ -3,7 +3,6 @@ package com.inventory.backend.service;
 import com.inventory.backend.exception.ResourceNotFoundException;
 import com.inventory.backend.model.Product;
 import com.inventory.backend.model.Shipment;
-import com.inventory.backend.model.ShipmentItem;
 import com.inventory.backend.model.StockTransaction;
 import com.inventory.backend.model.enums.ProductStatus;
 import com.inventory.backend.repository.ProductRepository;
@@ -35,7 +34,7 @@ public class ForecastingLandedCostService {
         for (StockTransaction tx : transactionRepository.findAll()) {
             if (tx.getProduct() == null || tx.getQuantityChanged() == null || tx.getQuantityChanged() >= 0) continue;
             if (tx.getCreatedAt() != null && tx.getCreatedAt().isBefore(since)) continue;
-            outboundByProduct.merge(tx.getProduct().getId(), Math.abs(tx.getQuantityChanged()), Integer::sum);
+            outboundByProduct.merge(tx.getProduct().getId(), Math.abs(tx.getQuantityChanged()), (a, b) -> a + b);
         }
 
         List<Map<String, Object>> results = new ArrayList<>();

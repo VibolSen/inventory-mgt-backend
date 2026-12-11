@@ -87,7 +87,7 @@ public class OrderReturnService {
 
         if (request != null && request.getItems() != null) {
             Map<Long, OrderReturnItem> itemMap = orderReturn.getItems().stream()
-                    .collect(Collectors.toMap(OrderReturnItem::getId, i -> i));
+                    .collect(Collectors.toMap(i -> i.getId(), i -> i));
 
             for (OrderReturnProcessRequest.DispositionDecision decision : request.getItems()) {
                 OrderReturnItem item = itemMap.get(decision.getItemId());
