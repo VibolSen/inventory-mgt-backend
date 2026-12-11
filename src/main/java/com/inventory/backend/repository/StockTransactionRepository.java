@@ -3,6 +3,8 @@ package com.inventory.backend.repository;
 import com.inventory.backend.model.StockTransaction;
 import com.inventory.backend.model.enums.ApprovalStatus;
 import com.inventory.backend.model.enums.TransactionType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,6 +19,8 @@ public interface StockTransactionRepository extends JpaRepository<StockTransacti
     List<StockTransaction> findByTypeOrderByCreatedAtDesc(TransactionType type);
 
     List<StockTransaction> findAllByOrderByCreatedAtDesc();
+
+    Page<StockTransaction> findAllByOrderByCreatedAtDesc(Pageable pageable);
 
     List<StockTransaction> findByApprovalStatusOrderByCreatedAtDesc(ApprovalStatus approvalStatus);
 

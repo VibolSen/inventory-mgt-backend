@@ -26,6 +26,7 @@ public class FulfillmentService {
     private final StockTransactionRepository stockTransactionRepository;
     private final WarehouseService warehouseService;
     private final CurrentUserService currentUserService;
+    private final WebhookDispatcherService webhookDispatcherService;
 
     public List<PickListDTO> getPickLists(PickListStatus status) {
         List<PickList> list = status != null
@@ -241,7 +242,9 @@ public class FulfillmentService {
         pickList.setStatus(PickListStatus.SHIPPED);
         pickList.setShippedAt(LocalDateTime.now());
 
-        return toDTO(pickListRepository.save(pickList));
+        PickListDTO dto = toDTO(pickListRepository.save(pickList));
+        webhookDispatcherService.dispatchEvent("ORDER_SHIPPED", dto);
+        return dto;
     }
 
     @Transactional

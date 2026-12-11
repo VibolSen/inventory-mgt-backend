@@ -1,6 +1,7 @@
 package com.inventory.backend.controller;
 
 import com.inventory.backend.dto.ApiResponse;
+import com.inventory.backend.dto.PagedResponse;
 import com.inventory.backend.dto.ProductDTO;
 import com.inventory.backend.dto.ProductRequest;
 import com.inventory.backend.model.enums.ProductStatus;
@@ -28,6 +29,15 @@ public class ProductController {
             @RequestParam(required = false) String query) {
         List<ProductDTO> products = productService.searchProducts(categoryId, status, query);
         return ResponseEntity.ok(ApiResponse.ok(products));
+    }
+
+    @GetMapping("/paged")
+    public ResponseEntity<ApiResponse<PagedResponse<ProductDTO>>> getProductsPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "name") String sortBy,
+            @RequestParam(defaultValue = "asc") String dir) {
+        return ResponseEntity.ok(ApiResponse.ok(productService.getProductsPaged(page, size, sortBy, dir)));
     }
 
     @GetMapping("/category/{categoryId}")

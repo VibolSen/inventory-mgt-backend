@@ -1,6 +1,7 @@
 package com.inventory.backend.service;
 
 import com.inventory.backend.dto.AdjustmentApprovalRequest;
+import com.inventory.backend.dto.PagedResponse;
 import com.inventory.backend.dto.StockAdjustmentRequest;
 import com.inventory.backend.dto.StockTransactionDTO;
 import com.inventory.backend.exception.InsufficientStockException;
@@ -18,6 +19,7 @@ import com.inventory.backend.repository.UserRepository;
 import com.inventory.backend.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -36,6 +38,7 @@ public class StockService {
     private final ProductRepository productRepository;
     private final StockTransactionRepository stockTransactionRepository;
     private final UserRepository userRepository;
+    private final WebhookDispatcherService webhookDispatcherService;
 
     @Value("${inventory.adjustment.approval-threshold:500.00}")
     private BigDecimal approvalThreshold;
@@ -195,7 +198,14 @@ public class StockService {
                 .notes(request.getNotes() != null ? request.getNotes() : "Manual inventory adjustment")
                 .build();
 
-        return toDTO(stockTransactionRepository.save(transaction));
+        StockTransactionDTO savedDto = toDTO(stockTransactionRepository.save(transaction));
+        if (!requiresApproval) {
+            webhookDispatcherService.dispatchEvent("STOCK_CHANGED", savedDto);
+            if (product.isLowStock()) {
+                webhookDispatcherService.dispatchEvent("LOW_STOCK", savedDto);
+            }
+        }
+        return savedDto;
     }
 
     /**
@@ -270,10 +280,20 @@ public class StockService {
     }
 
     public List<StockTransactionDTO> getRecentTransactions(int limit) {
-        return stockTransactionRepository.findAllByOrderByCreatedAtDesc().stream()
-                .limit(limit)
+        int safeLimit = Math.max(1, Math.min(limit, 500));
+        return stockTransactionRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(0, safeLimit))
+                .getContent()
+                .stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());
+    }
+
+    public PagedResponse<StockTransactionDTO> getTransactionsPaged(int page, int size) {
+        int safeSize = Math.max(1, Math.min(size, 200));
+        return PagedResponse.from(
+                stockTransactionRepository.findAllByOrderByCreatedAtDesc(PageRequest.of(Math.max(0, page), safeSize)),
+                this::toDTO
+        );
     }
 
     public List<StockTransactionDTO> filterTransactions(Long productId, TransactionType type, LocalDateTime start, LocalDateTime end) {

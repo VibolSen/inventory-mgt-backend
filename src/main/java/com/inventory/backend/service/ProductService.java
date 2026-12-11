@@ -1,5 +1,6 @@
 package com.inventory.backend.service;
 
+import com.inventory.backend.dto.PagedResponse;
 import com.inventory.backend.dto.ProductDTO;
 import com.inventory.backend.dto.ProductRequest;
 import com.inventory.backend.exception.InvalidOperationException;
@@ -14,6 +15,8 @@ import com.inventory.backend.repository.StockTransactionRepository;
 import com.inventory.backend.security.CurrentUserService;
 import com.inventory.backend.model.StockTransaction;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +42,15 @@ public class ProductService {
         return productRepository.searchProducts(categoryId, status, cleanQuery).stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());
+    }
+
+    public PagedResponse<ProductDTO> getProductsPaged(int page, int size, String sortBy, String dir) {
+        int safeSize = Math.max(1, Math.min(size, 200));
+        Sort sort = "desc".equalsIgnoreCase(dir) ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+        return PagedResponse.from(
+                productRepository.findAll(PageRequest.of(Math.max(0, page), safeSize, sort)),
+                this::toDTO
+        );
     }
 
     /**

@@ -2,6 +2,7 @@ package com.inventory.backend.controller;
 
 import com.inventory.backend.dto.AdjustmentApprovalRequest;
 import com.inventory.backend.dto.ApiResponse;
+import com.inventory.backend.dto.PagedResponse;
 import com.inventory.backend.dto.StockAdjustmentRequest;
 import com.inventory.backend.dto.StockTransactionDTO;
 import com.inventory.backend.model.enums.ApprovalStatus;
@@ -32,6 +33,13 @@ public class StockController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime end) {
         List<StockTransactionDTO> list = stockService.filterTransactions(productId, type, start, end);
         return ResponseEntity.ok(ApiResponse.ok(list));
+    }
+
+    @GetMapping("/transactions/paged")
+    public ResponseEntity<ApiResponse<PagedResponse<StockTransactionDTO>>> getTransactionsPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return ResponseEntity.ok(ApiResponse.ok(stockService.getTransactionsPaged(page, size)));
     }
 
     @PostMapping("/adjust")

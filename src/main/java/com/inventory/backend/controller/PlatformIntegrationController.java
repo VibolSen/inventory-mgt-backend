@@ -1,8 +1,11 @@
 package com.inventory.backend.controller;
 
 import com.inventory.backend.dto.ApiResponse;
+import com.inventory.backend.dto.WebhookSubscriptionDTO;
+import com.inventory.backend.model.WebhookDeliveryLog;
 import com.inventory.backend.model.WebhookSubscription;
 import com.inventory.backend.service.PlatformIntegrationService;
+import com.inventory.backend.service.WebhookDispatcherService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -21,6 +24,7 @@ import java.util.Map;
 public class PlatformIntegrationController {
 
     private final PlatformIntegrationService service;
+    private final WebhookDispatcherService webhookDispatcherService;
 
     @GetMapping(value = "/export/products.csv", produces = "text/csv")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
@@ -49,15 +53,37 @@ public class PlatformIntegrationController {
 
     @GetMapping("/webhooks")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<List<WebhookSubscription>>> getWebhooks() {
-        return ResponseEntity.ok(ApiResponse.ok(service.getWebhooks()));
+    public ResponseEntity<ApiResponse<List<WebhookSubscriptionDTO>>> getWebhooks() {
+        List<WebhookSubscriptionDTO> list = service.getWebhooks().stream()
+                .map(this::toWebhookDTO)
+                .toList();
+        return ResponseEntity.ok(ApiResponse.ok(list));
     }
 
     @PostMapping("/webhooks")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<ApiResponse<WebhookSubscription>> createWebhook(@RequestBody WebhookSubscription sub) {
+    public ResponseEntity<ApiResponse<WebhookSubscriptionDTO>> createWebhook(@RequestBody WebhookSubscription sub) {
+        WebhookSubscription saved = service.createWebhook(sub);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok("Webhook subscription created", service.createWebhook(sub)));
+                .body(ApiResponse.ok("Webhook subscription created", toWebhookDTO(saved)));
+    }
+
+    @GetMapping("/webhooks/deliveries")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<List<WebhookDeliveryLog>>> getWebhookDeliveries() {
+        return ResponseEntity.ok(ApiResponse.ok(webhookDispatcherService.getRecentDeliveries()));
+    }
+
+    private WebhookSubscriptionDTO toWebhookDTO(WebhookSubscription w) {
+        return WebhookSubscriptionDTO.builder()
+                .id(w.getId())
+                .name(w.getName())
+                .targetUrl(w.getTargetUrl())
+                .eventType(w.getEventType())
+                .secretConfigured(w.getSecretToken() != null && !w.getSecretToken().isBlank())
+                .active(Boolean.TRUE.equals(w.getActive()))
+                .createdAt(w.getCreatedAt())
+                .build();
     }
 
     @DeleteMapping("/webhooks/{id}")
