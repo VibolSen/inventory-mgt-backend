@@ -26,7 +26,7 @@ public class SupplierPortalController {
     }
 
     @PostMapping("/asns")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'WAREHOUSE_STAFF')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'WAREHOUSE_STAFF', 'SUPPLIER')")
     public ResponseEntity<ApiResponse<SupplierAsnDTO>> submitAsn(@RequestBody SupplierAsnRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Advance Shipping Notice (ASN) recorded", portalService.submitAsn(request)));
@@ -39,7 +39,7 @@ public class SupplierPortalController {
     }
 
     @PostMapping("/invoices")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'SUPPLIER')")
     public ResponseEntity<ApiResponse<SupplierInvoiceDTO>> submitInvoice(@RequestBody SupplierInvoiceRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Vendor invoice submitted for 3-way match", portalService.submitInvoice(request)));

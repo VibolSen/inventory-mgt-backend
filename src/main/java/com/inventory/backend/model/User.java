@@ -53,6 +53,12 @@ public class User {
     @Builder.Default
     private UserStatus status = UserStatus.ACTIVE;
 
+    @Column(name = "supplier_id")
+    private Long supplierId;
+
+    @Column(name = "assigned_warehouse_id")
+    private Long assignedWarehouseId;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

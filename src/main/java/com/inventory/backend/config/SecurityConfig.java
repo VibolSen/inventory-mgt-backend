@@ -56,6 +56,7 @@ public class SecurityConfig {
                                 "/api/auth/login",
                                 "/api/auth/refresh",
                                 "/api/auth/logout",
+                                "/api/realtime/stream",
                                 "/api/hello",
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",

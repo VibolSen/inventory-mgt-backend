@@ -52,6 +52,8 @@ public class DataInitializer implements CommandLineRunner {
                 "dara.manager@inventory-mgt-backend.com", "+855 12 000 002", Role.MANAGER);
         User warehouseUser = ensureUser("warehouse1", "warehouse123", "Vannak Chen (Dock Manager)",
                 "vannak.warehouse@inventory-mgt-backend.com", "+855 12 000 003", Role.WAREHOUSE_STAFF);
+        ensureUser("supplier1", "supplier123", "Michael Chang (Global Foods Vendor)",
+                "vendor@globalfoods.com", "+855 12 345 678", Role.SUPPLIER);
 
         if (categoryRepository.count() > 0) {
             log.info("Database already seeded. Skipping initial catalog data load.");

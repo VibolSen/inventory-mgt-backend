@@ -26,6 +26,9 @@ public class NotificationService {
     private final InventoryLotRepository lotRepository;
     private final ShipmentRepository shipmentRepository;
     private final StockTransactionRepository stockTransactionRepository;
+    private final RealtimeEventService realtimeEventService;
+    private final SettingsService settingsService;
+    private final ExternalAlertDispatcher externalAlertDispatcher;
 
     public List<NotificationDTO> getNotifications(boolean unreadOnly) {
         List<Notification> list = unreadOnly
@@ -140,6 +143,14 @@ public class NotificationService {
             }
         }
 
+        if (created > 0) {
+            realtimeEventService.broadcast("NOTIFICATION_CREATED", java.util.Map.of("generated", created));
+            externalAlertDispatcher.dispatchAlertAsync(
+                    settingsService.getSettings(),
+                    created + " New Inventory Alert(s)",
+                    "Proactive scan detected " + created + " new alert(s) requiring attention."
+            );
+        }
         return created;
     }
 

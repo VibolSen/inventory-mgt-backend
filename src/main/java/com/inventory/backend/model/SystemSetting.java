@@ -64,6 +64,22 @@ public class SystemSetting {
     @Builder.Default
     private Boolean enableBlindCycleCounts = true;
 
+    @Column(name = "enable_external_alerts", nullable = false)
+    @Builder.Default
+    private Boolean enableExternalAlerts = false;
+
+    @Column(name = "alert_email_recipients", length = 500)
+    private String alertEmailRecipients;
+
+    @Column(name = "slack_webhook_url", length = 500)
+    private String slackWebhookUrl;
+
+    @Column(name = "telegram_bot_token", length = 200)
+    private String telegramBotToken;
+
+    @Column(name = "telegram_chat_id", length = 100)
+    private String telegramChatId;
+
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;

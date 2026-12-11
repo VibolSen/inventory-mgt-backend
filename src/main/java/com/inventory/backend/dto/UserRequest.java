@@ -17,4 +17,6 @@ public class UserRequest {
     private String phone;
     private Role role;
     private UserStatus status;
+    private Long supplierId;
+    private Long assignedWarehouseId;
 }

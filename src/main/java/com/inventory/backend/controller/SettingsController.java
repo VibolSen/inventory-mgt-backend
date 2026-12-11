@@ -33,4 +33,10 @@ public class SettingsController {
     public ResponseEntity<ApiResponse<UserDTO>> updateMyProfile(@RequestBody Map<String, String> body) {
         return ResponseEntity.ok(ApiResponse.ok("Profile updated", settingsService.updateMyProfile(body)));
     }
+
+    @PostMapping("/alerts/test")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Map<String, String>>> testExternalAlerts() {
+        return ResponseEntity.ok(ApiResponse.ok("Test alert dispatch completed", settingsService.sendTestExternalAlert()));
+    }
 }

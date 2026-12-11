@@ -73,6 +73,8 @@ public class UserService {
                 .phone(request.getPhone() != null ? request.getPhone().trim() : null)
                 .role(request.getRole() != null ? request.getRole() : Role.WAREHOUSE_STAFF)
                 .status(request.getStatus() != null ? request.getStatus() : UserStatus.ACTIVE)
+                .supplierId(request.getSupplierId())
+                .assignedWarehouseId(request.getAssignedWarehouseId())
                 .build();
 
         return toDTO(userRepository.save(user));
@@ -104,6 +106,8 @@ public class UserService {
         if (request.getPhone() != null) user.setPhone(request.getPhone().trim());
         if (request.getRole() != null) user.setRole(request.getRole());
         if (request.getStatus() != null) user.setStatus(request.getStatus());
+        if (request.getSupplierId() != null) user.setSupplierId(request.getSupplierId());
+        if (request.getAssignedWarehouseId() != null) user.setAssignedWarehouseId(request.getAssignedWarehouseId());
 
         return toDTO(userRepository.save(user));
     }
@@ -124,6 +128,8 @@ public class UserService {
                 .phone(u.getPhone())
                 .role(u.getRole())
                 .status(u.getStatus())
+                .supplierId(u.getSupplierId())
+                .assignedWarehouseId(u.getAssignedWarehouseId())
                 .createdAt(u.getCreatedAt())
                 .updatedAt(u.getUpdatedAt())
                 .build();

@@ -24,6 +24,7 @@ public class SettingsService {
     private final UserRepository userRepository;
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
+    private final ExternalAlertDispatcher externalAlertDispatcher;
 
     @Transactional
     public SystemSetting getSettings() {
@@ -62,7 +63,31 @@ public class SettingsService {
         if (incoming.getEnableBlindCycleCounts() != null) {
             current.setEnableBlindCycleCounts(incoming.getEnableBlindCycleCounts());
         }
+        if (incoming.getEnableExternalAlerts() != null) {
+            current.setEnableExternalAlerts(incoming.getEnableExternalAlerts());
+        }
+        if (incoming.getAlertEmailRecipients() != null) {
+            current.setAlertEmailRecipients(incoming.getAlertEmailRecipients().trim());
+        }
+        if (incoming.getSlackWebhookUrl() != null) {
+            current.setSlackWebhookUrl(incoming.getSlackWebhookUrl().trim());
+        }
+        if (incoming.getTelegramBotToken() != null) {
+            current.setTelegramBotToken(incoming.getTelegramBotToken().trim());
+        }
+        if (incoming.getTelegramChatId() != null) {
+            current.setTelegramChatId(incoming.getTelegramChatId().trim());
+        }
         return settingRepository.save(current);
+    }
+
+    public Map<String, String> sendTestExternalAlert() {
+        SystemSetting settings = getSettings();
+        return externalAlertDispatcher.dispatchAlertSync(
+                settings,
+                "Test Alert Notification",
+                "This is a live test alert triggered from Inventory IMS System Settings."
+        );
     }
 
     @Transactional

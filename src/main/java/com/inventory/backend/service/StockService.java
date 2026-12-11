@@ -39,6 +39,7 @@ public class StockService {
     private final StockTransactionRepository stockTransactionRepository;
     private final UserRepository userRepository;
     private final WebhookDispatcherService webhookDispatcherService;
+    private final RealtimeEventService realtimeEventService;
 
     @Value("${inventory.adjustment.approval-threshold:500.00}")
     private BigDecimal approvalThreshold;
@@ -201,6 +202,7 @@ public class StockService {
         StockTransactionDTO savedDto = toDTO(stockTransactionRepository.save(transaction));
         if (!requiresApproval) {
             webhookDispatcherService.dispatchEvent("STOCK_CHANGED", savedDto);
+            realtimeEventService.broadcast("STOCK_CHANGED", savedDto);
             if (product.isLowStock()) {
                 webhookDispatcherService.dispatchEvent("LOW_STOCK", savedDto);
             }
