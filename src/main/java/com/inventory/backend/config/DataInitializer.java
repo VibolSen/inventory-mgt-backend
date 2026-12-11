@@ -35,7 +35,14 @@ public class DataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        // 0. Clean up any legacy POS-era CASHIER role rows (FK-safe) and idempotently ensure core role users exist
+        // 0. Ensure users.role is VARCHAR(30) on MySQL (migrates legacy ENUM columns so new roles like SUPPLIER work)
+        try {
+            jdbcTemplate.execute("ALTER TABLE users MODIFY COLUMN role VARCHAR(30) NOT NULL");
+        } catch (Exception ex) {
+            log.debug("users.role column widen skipped: {}", ex.getMessage());
+        }
+
+        // Clean up any legacy POS-era CASHIER role rows (FK-safe) and idempotently ensure core role users exist
         try {
             int migrated = jdbcTemplate.update(
                     "UPDATE users SET role = 'WAREHOUSE_STAFF', status = 'INACTIVE' WHERE role = 'CASHIER'");

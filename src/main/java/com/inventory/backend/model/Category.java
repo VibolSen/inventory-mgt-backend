@@ -23,8 +23,14 @@ public class Category {
     @Column(nullable = false, unique = true, length = 100)
     private String name;
 
+    @Column(name = "name_km", length = 100)
+    private String nameKm;
+
     @Column(length = 500)
     private String description;
+
+    @Column(name = "description_km", length = 500)
+    private String descriptionKm;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

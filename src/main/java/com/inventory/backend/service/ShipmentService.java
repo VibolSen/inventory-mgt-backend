@@ -104,6 +104,22 @@ public class ShipmentService {
         return toDTO(saved);
     }
 
+    @Transactional
+    public ShipmentDTO cancelShipment(Long shipmentId) {
+        Shipment shipment = shipmentRepository.findById(shipmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Shipment not found with ID: " + shipmentId));
+
+        if (shipment.getStatus() != ShipmentStatus.PENDING) {
+            throw new InvalidOperationException("Only PENDING shipments can be cancelled (current status: " + shipment.getStatus() + ").");
+        }
+
+        shipment.setStatus(ShipmentStatus.CANCELLED);
+        for (ShipmentItem item : shipment.getItems()) {
+            item.setItemStatus(ShipmentStatus.CANCELLED);
+        }
+        return toDTO(shipmentRepository.save(shipment));
+    }
+
     /**
      * Dedicated Delivery Check-In Workflow (supports cumulative partial & split deliveries):
      * Inspects delivered goods, accumulates received/damaged quantities across deliveries,

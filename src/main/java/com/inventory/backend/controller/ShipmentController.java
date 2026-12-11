@@ -59,4 +59,11 @@ public class ShipmentController {
         PoScanMatchResponse result = shipmentService.matchScannedBarcode(id, request);
         return ResponseEntity.ok(ApiResponse.ok(result.getMessage(), result));
     }
+
+    @PostMapping("/{id}/cancel")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    public ResponseEntity<ApiResponse<ShipmentDTO>> cancelShipment(@PathVariable Long id) {
+        ShipmentDTO cancelled = shipmentService.cancelShipment(id);
+        return ResponseEntity.ok(ApiResponse.ok("Shipment cancelled successfully", cancelled));
+    }
 }

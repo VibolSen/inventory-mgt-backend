@@ -33,8 +33,14 @@ public class Product {
     @Column(nullable = false, length = 200)
     private String name;
 
+    @Column(name = "name_km", length = 200)
+    private String nameKm;
+
     @Column(length = 1000)
     private String description;
+
+    @Column(name = "description_km", length = 1000)
+    private String descriptionKm;
 
     @Column(unique = true, length = 50)
     private String barcode;

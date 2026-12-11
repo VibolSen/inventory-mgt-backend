@@ -110,7 +110,9 @@ public class ProductService {
         Product product = Product.builder()
                 .sku(request.getSku().toUpperCase().trim())
                 .name(request.getName().trim())
+                .nameKm(request.getNameKm() != null && !request.getNameKm().trim().isEmpty() ? request.getNameKm().trim() : null)
                 .description(request.getDescription())
+                .descriptionKm(request.getDescriptionKm())
                 .barcode(request.getBarcode() != null && !request.getBarcode().trim().isEmpty() ? request.getBarcode().trim() : null)
                 .unitPrice(request.getUnitPrice() != null ? request.getUnitPrice() : BigDecimal.ZERO)
                 .costPrice(request.getCostPrice() != null ? request.getCostPrice() : BigDecimal.ZERO)
@@ -168,7 +170,9 @@ public class ProductService {
 
         product.setSku(request.getSku().toUpperCase().trim());
         product.setName(request.getName().trim());
+        product.setNameKm(request.getNameKm() != null && !request.getNameKm().trim().isEmpty() ? request.getNameKm().trim() : null);
         product.setDescription(request.getDescription());
+        product.setDescriptionKm(request.getDescriptionKm());
         product.setBarcode(request.getBarcode() != null && !request.getBarcode().trim().isEmpty() ? request.getBarcode().trim() : null);
         product.setUnitPrice(request.getUnitPrice() != null ? request.getUnitPrice() : product.getUnitPrice());
         product.setCostPrice(request.getCostPrice() != null ? request.getCostPrice() : product.getCostPrice());
@@ -208,7 +212,9 @@ public class ProductService {
                 .id(p.getId())
                 .sku(p.getSku())
                 .name(p.getName())
+                .nameKm(p.getNameKm())
                 .description(p.getDescription())
+                .descriptionKm(p.getDescriptionKm())
                 .barcode(p.getBarcode())
                 .unitPrice(p.getUnitPrice())
                 .costPrice(p.getCostPrice())

@@ -81,6 +81,21 @@ public class WarehouseController {
                 .body(ApiResponse.ok("Storage location created successfully", created));
     }
 
+    @PutMapping("/locations/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'WAREHOUSE_STAFF')")
+    public ResponseEntity<ApiResponse<StorageLocationDTO>> updateLocation(
+            @PathVariable Long id,
+            @RequestBody StorageLocationRequest request) {
+        return ResponseEntity.ok(ApiResponse.ok("Storage location updated", warehouseService.updateLocation(id, request)));
+    }
+
+    @DeleteMapping("/locations/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<Void>> deactivateLocation(@PathVariable Long id) {
+        warehouseService.deactivateLocation(id);
+        return ResponseEntity.ok(ApiResponse.ok("Storage location deactivated", null));
+    }
+
     @GetMapping("/balances")
     public ResponseEntity<ApiResponse<List<InventoryBalanceDTO>>> getBalances(
             @RequestParam(required = false) Long warehouseId,

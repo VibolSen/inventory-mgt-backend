@@ -28,8 +28,14 @@ public class Warehouse {
     @Column(nullable = false, length = 120)
     private String name;
 
+    @Column(name = "name_km", length = 120)
+    private String nameKm;
+
     @Column(length = 255)
     private String address;
+
+    @Column(name = "address_km", length = 255)
+    private String addressKm;
 
     @Column(length = 30)
     private String phone;

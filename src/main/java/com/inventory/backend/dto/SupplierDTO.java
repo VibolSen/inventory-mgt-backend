@@ -17,6 +17,7 @@ public class SupplierDTO {
     private Long id;
     @NotBlank(message = "Supplier name is required")
     private String name;
+    private String nameKm;
     private String contactPerson;
     @Email(message = "Invalid supplier email format")
     private String email;

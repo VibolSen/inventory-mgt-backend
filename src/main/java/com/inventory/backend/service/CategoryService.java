@@ -43,7 +43,9 @@ public class CategoryService {
         }
         Category category = Category.builder()
                 .name(dto.getName())
+                .nameKm(dto.getNameKm() != null && !dto.getNameKm().trim().isEmpty() ? dto.getNameKm().trim() : null)
                 .description(dto.getDescription())
+                .descriptionKm(dto.getDescriptionKm())
                 .build();
         return toDTO(categoryRepository.save(category));
     }
@@ -55,7 +57,9 @@ public class CategoryService {
             throw new InvalidOperationException("Category with name '" + dto.getName() + "' already exists.");
         }
         category.setName(dto.getName());
+        category.setNameKm(dto.getNameKm() != null && !dto.getNameKm().trim().isEmpty() ? dto.getNameKm().trim() : null);
         category.setDescription(dto.getDescription());
+        category.setDescriptionKm(dto.getDescriptionKm());
         return toDTO(categoryRepository.save(category));
     }
 
@@ -74,7 +78,9 @@ public class CategoryService {
         return CategoryDTO.builder()
                 .id(category.getId())
                 .name(category.getName())
+                .nameKm(category.getNameKm())
                 .description(category.getDescription())
+                .descriptionKm(category.getDescriptionKm())
                 .productCount(count)
                 .createdAt(category.getCreatedAt())
                 .updatedAt(category.getUpdatedAt())

@@ -23,6 +23,9 @@ public class Supplier {
     @Column(nullable = false, length = 150)
     private String name;
 
+    @Column(name = "name_km", length = 150)
+    private String nameKm;
+
     @Column(name = "contact_person", length = 100)
     private String contactPerson;
 

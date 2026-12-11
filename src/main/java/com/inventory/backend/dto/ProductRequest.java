@@ -15,7 +15,9 @@ import java.math.BigDecimal;
 public class ProductRequest {
     private String sku;
     private String name;
+    private String nameKm;
     private String description;
+    private String descriptionKm;
     private String barcode;
     private BigDecimal unitPrice;
     private BigDecimal costPrice;

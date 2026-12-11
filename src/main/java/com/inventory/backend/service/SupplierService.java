@@ -45,6 +45,7 @@ public class SupplierService {
     public SupplierDTO createSupplier(SupplierDTO dto) {
         Supplier supplier = Supplier.builder()
                 .name(dto.getName())
+                .nameKm(dto.getNameKm() != null && !dto.getNameKm().trim().isEmpty() ? dto.getNameKm().trim() : null)
                 .contactPerson(dto.getContactPerson())
                 .email(dto.getEmail())
                 .phone(dto.getPhone())
@@ -59,6 +60,7 @@ public class SupplierService {
     public SupplierDTO updateSupplier(Long id, SupplierDTO dto) {
         Supplier supplier = findEntityById(id);
         supplier.setName(dto.getName());
+        supplier.setNameKm(dto.getNameKm() != null && !dto.getNameKm().trim().isEmpty() ? dto.getNameKm().trim() : null);
         supplier.setContactPerson(dto.getContactPerson());
         supplier.setEmail(dto.getEmail());
         supplier.setPhone(dto.getPhone());
@@ -79,6 +81,7 @@ public class SupplierService {
         return SupplierDTO.builder()
                 .id(supplier.getId())
                 .name(supplier.getName())
+                .nameKm(supplier.getNameKm())
                 .contactPerson(supplier.getContactPerson())
                 .email(supplier.getEmail())
                 .phone(supplier.getPhone())

@@ -16,7 +16,9 @@ public class CategoryDTO {
     private Long id;
     @NotBlank(message = "Category name is required")
     private String name;
+    private String nameKm;
     private String description;
+    private String descriptionKm;
     private Long productCount;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

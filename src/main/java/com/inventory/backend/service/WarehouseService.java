@@ -62,7 +62,9 @@ public class WarehouseService {
         Warehouse warehouse = Warehouse.builder()
                 .code(cleanCode)
                 .name(request.getName().trim())
+                .nameKm(request.getNameKm() != null && !request.getNameKm().trim().isEmpty() ? request.getNameKm().trim() : null)
                 .address(request.getAddress() != null ? request.getAddress().trim() : null)
+                .addressKm(request.getAddressKm() != null && !request.getAddressKm().trim().isEmpty() ? request.getAddressKm().trim() : null)
                 .phone(request.getPhone() != null ? request.getPhone().trim() : null)
                 .active(request.getActive() != null ? request.getActive() : true)
                 .build();
@@ -83,7 +85,13 @@ public class WarehouseService {
         if (request.getName() != null && !request.getName().trim().isEmpty()) {
             warehouse.setName(request.getName().trim());
         }
+        if (request.getNameKm() != null) {
+            warehouse.setNameKm(!request.getNameKm().trim().isEmpty() ? request.getNameKm().trim() : null);
+        }
         if (request.getAddress() != null) warehouse.setAddress(request.getAddress().trim());
+        if (request.getAddressKm() != null) {
+            warehouse.setAddressKm(!request.getAddressKm().trim().isEmpty() ? request.getAddressKm().trim() : null);
+        }
         if (request.getPhone() != null) warehouse.setPhone(request.getPhone().trim());
         if (request.getActive() != null) warehouse.setActive(request.getActive());
 
@@ -146,6 +154,37 @@ public class WarehouseService {
                 .build();
 
         return toLocationDTO(locationRepository.save(location));
+    }
+
+    @Transactional
+    public StorageLocationDTO updateLocation(Long id, StorageLocationRequest request) {
+        StorageLocation location = locationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Storage location not found with ID: " + id));
+
+        if (request.getZone() != null) location.setZone(request.getZone());
+        if (request.getAisle() != null) location.setAisle(request.getAisle());
+        if (request.getShelf() != null) location.setShelf(request.getShelf());
+        if (request.getBin() != null) location.setBin(request.getBin());
+        if (request.getType() != null) location.setType(request.getType());
+        if (request.getMaxCapacity() != null) location.setMaxCapacity(request.getMaxCapacity());
+        if (request.getActive() != null) location.setActive(request.getActive());
+        if (request.getCode() != null && !request.getCode().trim().isEmpty()) {
+            String newCode = request.getCode().trim().toUpperCase();
+            if (!newCode.equalsIgnoreCase(location.getCode()) && locationRepository.existsByCodeIgnoreCase(newCode)) {
+                throw new InvalidOperationException("Storage location with code '" + newCode + "' already exists.");
+            }
+            location.setCode(newCode);
+        }
+
+        return toLocationDTO(locationRepository.save(location));
+    }
+
+    @Transactional
+    public void deactivateLocation(Long id) {
+        StorageLocation location = locationRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Storage location not found with ID: " + id));
+        location.setActive(false);
+        locationRepository.save(location);
     }
 
     /**
@@ -283,7 +322,9 @@ public class WarehouseService {
                 .id(w.getId())
                 .code(w.getCode())
                 .name(w.getName())
+                .nameKm(w.getNameKm())
                 .address(w.getAddress())
+                .addressKm(w.getAddressKm())
                 .phone(w.getPhone())
                 .active(w.getActive())
                 .locationCount(locationRepository.findByWarehouseIdOrderByCodeAsc(w.getId()).size())
