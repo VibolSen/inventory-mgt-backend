@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.math.BigDecimal;
@@ -30,46 +31,34 @@ public class DataInitializer implements CommandLineRunner {
     private final ProductUomConversionRepository uomConversionRepository;
     private final InventoryLotRepository inventoryLotRepository;
     private final SerialAssetRepository serialAssetRepository;
+    private final JdbcTemplate jdbcTemplate;
 
     @Override
     public void run(String... args) {
+        // 0. Clean up any legacy POS-era CASHIER role rows (FK-safe) and idempotently ensure core role users exist
+        try {
+            int migrated = jdbcTemplate.update(
+                    "UPDATE users SET role = 'WAREHOUSE_STAFF', status = 'INACTIVE' WHERE role = 'CASHIER'");
+            if (migrated > 0) {
+                log.info("Migrated {} legacy CASHIER user row(s) to INACTIVE WAREHOUSE_STAFF.", migrated);
+            }
+        } catch (Exception ex) {
+            log.debug("Legacy role cleanup skipped: {}", ex.getMessage());
+        }
+
+        ensureUser("admin", "admin123", "System Administrator",
+                "admin@inventory-mgt-backend.com", "+855 12 000 001", Role.ADMIN);
+        ensureUser("manager1", "manager123", "Dara Sok (Inventory Manager)",
+                "dara.manager@inventory-mgt-backend.com", "+855 12 000 002", Role.MANAGER);
+        User warehouseUser = ensureUser("warehouse1", "warehouse123", "Vannak Chen (Dock Manager)",
+                "vannak.warehouse@inventory-mgt-backend.com", "+855 12 000 003", Role.WAREHOUSE_STAFF);
+
         if (categoryRepository.count() > 0) {
-            log.info("Database already seeded. Skipping initial data load.");
+            log.info("Database already seeded. Skipping initial catalog data load.");
             return;
         }
 
         log.info("Seeding initial inventory management sample data...");
-
-        // 0. Seed Users & Staff
-        userRepository.save(User.builder()
-                .username("admin")
-                .password(passwordEncoder.encode("admin123"))
-                .fullName("System Administrator")
-                .email("admin@inventory-mgt-backend.com")
-                .phone("+855 12 000 001")
-                .role(Role.ADMIN)
-                .status(UserStatus.ACTIVE)
-                .build());
-
-        userRepository.save(User.builder()
-                .username("manager1")
-                .password(passwordEncoder.encode("manager123"))
-                .fullName("Dara Sok (Inventory Manager)")
-                .email("dara.manager@inventory-mgt-backend.com")
-                .phone("+855 12 000 002")
-                .role(Role.MANAGER)
-                .status(UserStatus.ACTIVE)
-                .build());
-
-        User warehouseUser = userRepository.save(User.builder()
-                .username("warehouse1")
-                .password(passwordEncoder.encode("warehouse123"))
-                .fullName("Vannak Chen (Dock Manager)")
-                .email("vannak.warehouse@inventory-mgt-backend.com")
-                .phone("+855 12 000 003")
-                .role(Role.WAREHOUSE_STAFF)
-                .status(UserStatus.ACTIVE)
-                .build());
 
         // 1. Seed Categories
         Category catBeverages = categoryRepository.save(Category.builder()
@@ -305,5 +294,21 @@ public class DataInitializer implements CommandLineRunner {
         stockTransactionRepository.save(tx);
 
         return saved;
+    }
+
+    private User ensureUser(String username, String rawPassword, String fullName,
+                            String email, String phone, Role role) {
+        return userRepository.findByUsername(username).orElseGet(() -> {
+            log.info("Seeding default {} user: {}", role, username);
+            return userRepository.save(User.builder()
+                    .username(username)
+                    .password(passwordEncoder.encode(rawPassword))
+                    .fullName(fullName)
+                    .email(email)
+                    .phone(phone)
+                    .role(role)
+                    .status(UserStatus.ACTIVE)
+                    .build());
+        });
     }
 }

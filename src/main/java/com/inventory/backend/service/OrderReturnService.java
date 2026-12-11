@@ -6,6 +6,7 @@ import com.inventory.backend.exception.ResourceNotFoundException;
 import com.inventory.backend.model.*;
 import com.inventory.backend.model.enums.*;
 import com.inventory.backend.repository.*;
+import com.inventory.backend.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,7 @@ public class OrderReturnService {
     private final StorageLocationRepository locationRepository;
     private final StockTransactionRepository stockTransactionRepository;
     private final WarehouseService warehouseService;
+    private final CurrentUserService currentUserService;
 
     public List<OrderReturnDTO> getReturns(OrderReturnStatus status) {
         List<OrderReturn> list = status != null
@@ -129,6 +131,7 @@ public class OrderReturnService {
                     }
                     stockTransactionRepository.save(StockTransaction.builder()
                             .product(product)
+                            .user(currentUserService.getCurrentUser())
                             .type(TransactionType.RETURN)
                             .beforeBalance(before)
                             .quantityChanged(qty)
@@ -148,6 +151,7 @@ public class OrderReturnService {
                     }
                     stockTransactionRepository.save(StockTransaction.builder()
                             .product(product)
+                            .user(currentUserService.getCurrentUser())
                             .type(TransactionType.RETURN)
                             .beforeBalance(before)
                             .quantityChanged(0)
@@ -165,6 +169,7 @@ public class OrderReturnService {
                             .multiply(BigDecimal.valueOf(qty));
                     stockTransactionRepository.save(StockTransaction.builder()
                             .product(product)
+                            .user(currentUserService.getCurrentUser())
                             .type(TransactionType.DAMAGE)
                             .beforeBalance(before)
                             .quantityChanged(0)

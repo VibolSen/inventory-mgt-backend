@@ -15,6 +15,7 @@ import com.inventory.backend.model.enums.TransactionType;
 import com.inventory.backend.repository.ProductBomItemRepository;
 import com.inventory.backend.repository.ProductRepository;
 import com.inventory.backend.repository.StockTransactionRepository;
+import com.inventory.backend.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +31,7 @@ public class BomService {
     private final ProductRepository productRepository;
     private final StockTransactionRepository stockTransactionRepository;
     private final WarehouseService warehouseService;
+    private final CurrentUserService currentUserService;
 
     public List<BundleSummaryDTO> getAllBundles() {
         return productRepository.findByBundleTrueOrderByNameAsc().stream()
@@ -140,6 +142,7 @@ public class BomService {
 
             stockTransactionRepository.save(StockTransaction.builder()
                     .product(comp)
+                    .user(currentUserService.getCurrentUser())
                     .type(TransactionType.ADJUSTMENT)
                     .beforeBalance(before)
                     .quantityChanged(-deduct)
@@ -163,6 +166,7 @@ public class BomService {
 
         stockTransactionRepository.save(StockTransaction.builder()
                 .product(parent)
+                .user(currentUserService.getCurrentUser())
                 .type(TransactionType.ADJUSTMENT)
                 .beforeBalance(parentBefore)
                 .quantityChanged(qty)
@@ -212,6 +216,7 @@ public class BomService {
 
         stockTransactionRepository.save(StockTransaction.builder()
                 .product(parent)
+                .user(currentUserService.getCurrentUser())
                 .type(TransactionType.ADJUSTMENT)
                 .beforeBalance(parentBefore)
                 .quantityChanged(-qty)
@@ -237,6 +242,7 @@ public class BomService {
 
             stockTransactionRepository.save(StockTransaction.builder()
                     .product(comp)
+                    .user(currentUserService.getCurrentUser())
                     .type(TransactionType.ADJUSTMENT)
                     .beforeBalance(before)
                     .quantityChanged(restore)

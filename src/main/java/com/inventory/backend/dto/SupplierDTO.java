@@ -1,5 +1,7 @@
 package com.inventory.backend.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,8 +15,10 @@ import java.time.LocalDateTime;
 @Builder
 public class SupplierDTO {
     private Long id;
+    @NotBlank(message = "Supplier name is required")
     private String name;
     private String contactPerson;
+    @Email(message = "Invalid supplier email format")
     private String email;
     private String phone;
     private String address;

@@ -22,6 +22,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
+    private final RevokedTokenService revokedTokenService;
 
     @Override
     protected void doFilterInternal(
@@ -38,7 +39,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         final String jwt = authHeader.substring(7);
         try {
-            if (!jwtService.isAccessToken(jwt)) {
+            if (revokedTokenService.isRevoked(jwt) || !jwtService.isAccessToken(jwt)) {
                 filterChain.doFilter(request, response);
                 return;
             }

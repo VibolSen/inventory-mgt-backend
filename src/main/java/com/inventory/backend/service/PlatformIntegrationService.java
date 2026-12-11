@@ -7,6 +7,7 @@ import com.inventory.backend.model.enums.AdjustmentReasonCode;
 import com.inventory.backend.model.enums.ApprovalStatus;
 import com.inventory.backend.model.enums.TransactionType;
 import com.inventory.backend.repository.*;
+import com.inventory.backend.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +24,7 @@ public class PlatformIntegrationService {
     private final CategoryRepository categoryRepository;
     private final StockTransactionRepository transactionRepository;
     private final WebhookSubscriptionRepository webhookRepository;
+    private final CurrentUserService currentUserService;
 
     public String exportProductsCsv() {
         StringBuilder sb = new StringBuilder("sku,name,barcode,unitPrice,costPrice,stockQuantity,minStockLevel,unitOfMeasure,status\n");
@@ -183,6 +185,7 @@ public class PlatformIntegrationService {
 
             transactionRepository.save(StockTransaction.builder()
                     .product(p)
+                    .user(currentUserService.getCurrentUser())
                     .type(TransactionType.ADJUSTMENT)
                     .beforeBalance(before)
                     .quantityChanged(delta)

@@ -11,6 +11,7 @@ import com.inventory.backend.model.enums.ProductStatus;
 import com.inventory.backend.model.enums.TransactionType;
 import com.inventory.backend.repository.ProductRepository;
 import com.inventory.backend.repository.StockTransactionRepository;
+import com.inventory.backend.security.CurrentUserService;
 import com.inventory.backend.model.StockTransaction;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class ProductService {
     private final CategoryService categoryService;
     private final SupplierService supplierService;
     private final StockTransactionRepository stockTransactionRepository;
+    private final CurrentUserService currentUserService;
 
     /**
      * Unified query across categories, status, and search terms
@@ -118,6 +120,7 @@ public class ProductService {
         if (saved.getStockQuantity() > 0) {
             StockTransaction initialTx = StockTransaction.builder()
                     .product(saved)
+                    .user(currentUserService.getCurrentUser())
                     .type(TransactionType.ADJUSTMENT)
                     .quantityChanged(saved.getStockQuantity())
                     .balanceAfter(saved.getStockQuantity())

@@ -288,11 +288,16 @@ public class StockService {
     }
 
     private User resolveActingUser(Long explicitUserId) {
+        // Always prioritize the authenticated SecurityContext principal so HTTP clients cannot spoof approverUserId
+        User authenticated = resolveAuthenticatedUser();
+        if (authenticated != null) {
+            return authenticated;
+        }
         if (explicitUserId != null) {
             return userRepository.findById(explicitUserId)
                     .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + explicitUserId));
         }
-        return resolveAuthenticatedUser();
+        return null;
     }
 
     private User resolveAuthenticatedUser() {

@@ -5,6 +5,7 @@ import com.inventory.backend.dto.NotificationDTO;
 import com.inventory.backend.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,6 +31,7 @@ public class NotificationController {
     }
 
     @PostMapping("/scan")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<ApiResponse<Map<String, Integer>>> runAlertScan(
             @RequestParam(defaultValue = "30") int expiryWindowDays) {
         int generated = notificationService.runProactiveAlertScan(expiryWindowDays);
@@ -43,6 +45,7 @@ public class NotificationController {
     }
 
     @PostMapping("/read-all")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<ApiResponse<Map<String, Integer>>> markAllRead() {
         int updated = notificationService.markAllRead();
         return ResponseEntity.ok(ApiResponse.ok("All notifications marked read", Map.of("updated", updated)));

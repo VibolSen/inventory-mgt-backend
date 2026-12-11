@@ -13,6 +13,7 @@ import com.inventory.backend.model.enums.CycleCountStatus;
 import com.inventory.backend.model.enums.ProductStatus;
 import com.inventory.backend.model.enums.TransactionType;
 import com.inventory.backend.repository.*;
+import com.inventory.backend.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +33,7 @@ public class CycleCountService {
     private final InventoryBalanceRepository balanceRepository;
     private final StockTransactionRepository stockTransactionRepository;
     private final WarehouseService warehouseService;
+    private final CurrentUserService currentUserService;
 
     public List<CycleCountSessionDTO> getSessions(CycleCountStatus status, boolean hideExpectedForBlind) {
         List<CycleCountSession> sessions = status != null
@@ -227,6 +229,7 @@ public class CycleCountService {
 
                 stockTransactionRepository.save(StockTransaction.builder()
                         .product(product)
+                        .user(currentUserService.getCurrentUser())
                         .type(TransactionType.ADJUSTMENT)
                         .beforeBalance(before)
                         .quantityChanged(diff)

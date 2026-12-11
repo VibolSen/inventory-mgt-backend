@@ -6,6 +6,7 @@ import com.inventory.backend.exception.ResourceNotFoundException;
 import com.inventory.backend.model.*;
 import com.inventory.backend.model.enums.*;
 import com.inventory.backend.repository.*;
+import com.inventory.backend.security.CurrentUserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ public class FulfillmentService {
     private final InventoryBalanceRepository balanceRepository;
     private final StockTransactionRepository stockTransactionRepository;
     private final WarehouseService warehouseService;
+    private final CurrentUserService currentUserService;
 
     public List<PickListDTO> getPickLists(PickListStatus status) {
         List<PickList> list = status != null
@@ -217,6 +219,7 @@ public class FulfillmentService {
 
             stockTransactionRepository.save(StockTransaction.builder()
                     .product(product)
+                    .user(currentUserService.getCurrentUser())
                     .type(TransactionType.ADJUSTMENT)
                     .beforeBalance(before)
                     .quantityChanged(-qty)
